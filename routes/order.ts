@@ -144,6 +144,10 @@ export function placeOrder () {
           challengeUtils.solveIf(challenges.negativeOrderChallenge, () => { return totalPrice < 0 })
 
           if (req.body.UserId) {
+            if (customer === undefined || customer.data === undefined || Number(customer.data.id) !== Number(req.body.UserId)) {
+              next(new Error('Unauthorized wallet or user operation.'))
+              return
+            }
             if (req.body.orderDetails && req.body.orderDetails.paymentId === 'wallet') {
               const wallet = await WalletModel.findOne({ where: { UserId: req.body.UserId } })
               if ((wallet != null) && wallet.balance >= totalPrice) {
